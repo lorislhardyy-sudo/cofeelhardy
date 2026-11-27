@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { ChevronDown, ChevronUp } from 'lucide-react';
-import { SHOP_PHOTOS } from '../data/coffeeData';
 import { BotanicalCorner } from './CoffeeDecor';
 import { ImageWithFallback } from './ImageWithFallback';
 
@@ -17,9 +16,9 @@ export function About() {
         className="hidden lg:block absolute -bottom-6 -right-6 rotate-180 opacity-45"
       />
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 lg:py-24">
-        <div className="grid grid-cols-1 sm:grid-cols-12 gap-8 lg:gap-14 items-stretch">
+        <div className="grid grid-cols-1 sm:grid-cols-12 gap-8 lg:gap-14 items-center">
           {/* Left Column: Concise 11-Year Story with Expandable Continuation */}
-          <div className="sm:col-span-6 flex flex-col justify-center">
+          <div className="sm:col-span-7 flex flex-col justify-center">
             <p className="text-sm font-medium text-[#3D5A45] tracking-wide mb-3">
               À propos de la maison
             </p>
@@ -70,12 +69,12 @@ export function About() {
             </div>
           </div>
 
-          {/* Right Column: Authentic Barista Craftsmanship Photo */}
-          <div className="sm:col-span-6">
-            <div className="h-full min-h-[280px] sm:min-h-[340px] rounded-xl overflow-hidden border border-[#E5DDD3] bg-[#EFE9E0]">
+          {/* Right Column: Three-stage Coffee Craftsmanship Photo */}
+          <div className="sm:col-span-5">
+            <div className="aspect-[4/5] max-w-md mx-auto sm:max-w-none rounded-xl overflow-hidden border border-[#2E2723] bg-[#191A1E]">
               <ImageWithFallback
-                src={SHOP_PHOTOS.barista}
-                alt="Barista préparant un espresso de spécialité chez Coffee Lhardy à Paris"
+                src="/assets/aistudio/Capture_d__cran_2026-11-27_141754_5e8bba01.png"
+                alt="Trois tasses noires présentant le café moulu, le latte art et les grains de café torréfiés chez Coffee Lhardy"
                 loading="lazy"
                 className="w-full h-full object-cover object-center"
               />
