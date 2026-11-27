@@ -129,9 +129,9 @@ export function MenuSection() {
         </div>
 
         {/* Visual Showcase using supplied product photo */}
-        <div className="max-w-3xl mx-auto mb-12">
-          <figure className="group rounded-xl overflow-hidden border border-[#C7D8CA] bg-[#F7FAF7]">
-            <div className="menu-photo-frame relative aspect-[16/10] overflow-hidden bg-[#EFE9E0]">
+        <div className="mb-12">
+          <figure className="group w-full rounded-xl overflow-hidden border border-[#C7D8CA] bg-[#F7FAF7] grid grid-cols-1 lg:grid-cols-12 items-stretch">
+            <div className="menu-photo-frame relative lg:col-span-7 aspect-[16/10] lg:aspect-auto lg:min-h-[360px] overflow-hidden bg-[#EFE9E0]">
               <div className="w-full h-full menu-photo-drift-a">
                 <ImageWithFallback
                   src={SHOP_PHOTOS.drinksAndPastries}
@@ -142,10 +142,64 @@ export function MenuSection() {
               </div>
               <MenuPhotoAtmosphere mode="hot-drink" variantIndex={0} />
             </div>
-            <figcaption className="px-5 py-3.5 text-sm sm:text-base text-[#3D5A45] font-medium border-t border-[#D6E3D8] text-center">
-              Au comptoir, Jérémy, barista&nbsp;expert,
-              <br />
-              vous prépare votre café à la commande avec précision et&nbsp;savoir-faire.
+
+            <figcaption className="lg:col-span-5 p-6 sm:p-7 lg:px-8 lg:py-7 border-t lg:border-t-0 lg:border-l border-[#D6E3D8] flex flex-col justify-between gap-5 text-left">
+              <div className="space-y-2.5">
+                <p className="text-xs font-medium text-[#3D5A45] tracking-wide">
+                  Savoir-faire barista · 18 rue&nbsp;Royale
+                </p>
+                <h3 className="font-serif text-2xl sm:text-3xl font-semibold text-[#231915] leading-snug">
+                  Préparé minute, tasse après&nbsp;tasse
+                </h3>
+                <p className="text-sm sm:text-base text-[#3D5A45] font-medium leading-relaxed">
+                  Au comptoir, Jérémy, barista&nbsp;expert, vous prépare votre café à la commande avec précision et&nbsp;savoir-faire.
+                </p>
+              </div>
+
+              {/* 2 petits avis clients 5 étoiles */}
+              <div className="pt-4 border-t border-[#D6E3D8] divide-y divide-[#D6E3D8]/75">
+                <div className="pb-3 space-y-1">
+                  <div
+                    className="flex items-center gap-0.5 text-[#B87D4B]"
+                    aria-label="Note 5 sur 5"
+                  >
+                    {[...Array(5)].map((_, i) => (
+                      <Star
+                        key={i}
+                        className="w-3 h-3 fill-[#B87D4B] text-[#B87D4B]"
+                        aria-hidden="true"
+                      />
+                    ))}
+                  </div>
+                  <p className="text-xs text-[#3E2C1E] leading-relaxed">
+                    «&nbsp;Mon rituel chaque matin avant le bureau : le flat white de Jérémy est d’une régularité rare dans le&nbsp;quartier.&nbsp;»
+                  </p>
+                  <p className="text-[11px] font-medium text-[#5A4D44]">
+                    Camille Delacroix · Paris&nbsp;8e
+                  </p>
+                </div>
+
+                <div className="pt-3 space-y-1">
+                  <div
+                    className="flex items-center gap-0.5 text-[#B87D4B]"
+                    aria-label="Note 5 sur 5"
+                  >
+                    {[...Array(5)].map((_, i) => (
+                      <Star
+                        key={i}
+                        className="w-3 h-3 fill-[#B87D4B] text-[#B87D4B]"
+                        aria-hidden="true"
+                      />
+                    ))}
+                  </div>
+                  <p className="text-xs text-[#3E2C1E] leading-relaxed">
+                    «&nbsp;Accueil chaleureux, matcha cérémoniel fouetté minute et brioche feuilletée encore tiède. Adresse incontournable rue&nbsp;Royale.&nbsp;»
+                  </p>
+                  <p className="text-[11px] font-medium text-[#5A4D44]">
+                    Julien Mercier · Habitué du&nbsp;comptoir
+                  </p>
+                </div>
+              </div>
             </figcaption>
           </figure>
         </div>

@@ -110,9 +110,10 @@ export function HouseCoffeeSection() {
           <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-[#FAF4EC]">
             Nos sachets à l’unité ou par&nbsp;abonnement
           </h2>
-          <p className="text-base text-[#DDD0C3] mt-2.5">
-            En grains ou moulus à la demande. Abonnement mensuel à{' '}
-            {SUBSCRIPTION_DISCOUNT_LABEL}, sans&nbsp;engagement.
+          <p className="text-base text-[#DDD0C3] mt-2.5 leading-relaxed">
+            En grains ou moulus à&nbsp;la&nbsp;demande.
+            <br />
+            Abonnement mensuel à&nbsp;-15&nbsp;%, sans&nbsp;engagement.
           </p>
         </div>
 
