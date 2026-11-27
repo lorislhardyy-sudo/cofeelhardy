@@ -22,6 +22,14 @@ import croissantComteImg from '../assets/images/croissant_comte_1794565003759.jp
 import granolaBowlImg from '../assets/images/granola_bowl_1794565004006.jpg';
 import assemblageMaisonImg from '../assets/images/coffee_lhardy_assemblage_maison_logo_1795170511523.jpg';
 import reserveRoyaleImg from '../assets/images/coffee_lhardy_reserve_royale_logo_1795170512324.jpg';
+import tasseEspressoCremeImg from '../assets/images/coffee_lhardy_tasse_espresso_creme_1795786714293.jpg';
+import tasseCappuccinoCremeImg from '../assets/images/coffee_lhardy_tasse_cappuccino_creme_1795786938625.jpg';
+import tasseCremeCoffret2Img from '../assets/images/coffee_lhardy_tasse_creme_vrai_coffret_2_1795787120564.jpg';
+import tasseCremeCoffret4Img from '../assets/images/coffee_lhardy_tasse_creme_vrai_coffret_4_1795787121091.jpg';
+import mugNoirTorrefieImg from '../assets/images/coffee_lhardy_mug_noir_torrefie_1795786714806.jpg';
+import mugNoirGrand32clImg from '../assets/images/coffee_lhardy_mug_noir_32cl_tall_1795787123324.jpg';
+import mugNoirCoffret2Img from '../assets/images/coffee_lhardy_mug_noir_vrai_coffret_2_1795787121999.jpg';
+import mugNoirCoffret4Img from '../assets/images/coffee_lhardy_mug_noir_vrai_coffret_4_1795787123776.jpg';
 
 export type MenuCategoryId =
   | 'all'
@@ -69,6 +77,37 @@ export interface HouseCoffeeProduct {
   prices: Record<CoffeeWeight, number>;
   image: string;
   imageAlt: string;
+}
+
+export type CupPackOption = 'À l’unité' | 'Coffret de 2' | 'Coffret de 4';
+
+export interface HouseCupProduct {
+  id: string;
+  name: string;
+  material: string;
+  details: string;
+  capacities: string[];
+  prices: Record<CupPackOption, number>;
+  image: string;
+  images: {
+    unitStandard: string;
+    unitLarge: string;
+    pack2: string;
+    pack4: string;
+  };
+  imageAlt: string;
+}
+
+export function getCupVariantImage(
+  cup: HouseCupProduct,
+  pack: CupPackOption,
+  capacity: string
+): string {
+  if (pack === 'Coffret de 2') return cup.images.pack2;
+  if (pack === 'Coffret de 4') return cup.images.pack4;
+  return capacity === cup.capacities[1]
+    ? cup.images.unitLarge
+    : cup.images.unitStandard;
 }
 
 export const BRAND_CONTACT = {
@@ -425,5 +464,52 @@ export const HOUSE_COFFEES: HouseCoffeeProduct[] = [
     image: reserveRoyaleImg,
     imageAlt:
       'Sachet de café COFFEE LHARDY Réserve Royale 250 g couleur crème et or aux motifs botaniques',
+  },
+];
+
+export const HOUSE_CUPS: HouseCupProduct[] = [
+  {
+    id: 'tasse-cannelee-creme',
+    name: 'Tasse Cannelée Crème & Or',
+    material: 'Grès émaillé ivoire · Avec soucoupe',
+    details:
+      'Céramique cannelée frappée de notre grain d’or CL et du lettrage doré COFFEE LHARDY.',
+    capacities: ['9 cl · Espresso', '18 cl · Cappuccino'],
+    prices: {
+      'À l’unité': 18.0,
+      'Coffret de 2': 32.0,
+      'Coffret de 4': 60.0,
+    },
+    image: tasseEspressoCremeImg,
+    images: {
+      unitStandard: tasseEspressoCremeImg,
+      unitLarge: tasseCappuccinoCremeImg,
+      pack2: tasseCremeCoffret2Img,
+      pack4: tasseCremeCoffret4Img,
+    },
+    imageAlt:
+      'Tasse cannelée en céramique crème et soucoupe assortie COFFEE LHARDY avec blason grain de café en or',
+  },
+  {
+    id: 'mug-noir-torrefie',
+    name: 'Mug Cannelé Noir Torréfié',
+    material: 'Grès mat noir café · Finition artisanale',
+    details:
+      'Mug épais à côtes verticales qui conserve la chaleur, orné du grain d’or et de notre signature.',
+    capacities: ['25 cl · Standard', '32 cl · Grand'],
+    prices: {
+      'À l’unité': 22.0,
+      'Coffret de 2': 40.0,
+      'Coffret de 4': 74.0,
+    },
+    image: mugNoirTorrefieImg,
+    images: {
+      unitStandard: mugNoirTorrefieImg,
+      unitLarge: mugNoirGrand32clImg,
+      pack2: mugNoirCoffret2Img,
+      pack4: mugNoirCoffret4Img,
+    },
+    imageAlt:
+      'Mug cannelé noir mat COFFEE LHARDY avec grain de café doré et signature sur travertin',
   },
 ];

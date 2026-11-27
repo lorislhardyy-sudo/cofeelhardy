@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import {
   formatEur,
+  formatItemVariant,
   FREE_SHIPPING_THRESHOLD,
   FulfillmentMethod,
   OrderCustomer,
@@ -209,7 +210,7 @@ export function CartDrawer() {
     const itemsText = lastOrder.items
       .map(
         (item) =>
-          `- ${item.quantity} × ${item.name} (${item.weight === '1kg' ? '1 kg' : item.weight.replace('g', ' g')}, ${item.grind}${item.purchaseType === 'subscription' ? ', Abonnement mensuel -15 %' : ''}) : ${formatEur(item.unitPrice * item.quantity)}${item.purchaseType === 'subscription' ? ' / mois' : ''}`
+          `- ${item.quantity} × ${item.name} (${formatItemVariant(item.weight, item.grind)}${item.purchaseType === 'subscription' ? ', Abonnement mensuel -15 %' : ''}) : ${formatEur(item.unitPrice * item.quantity)}${item.purchaseType === 'subscription' ? ' / mois' : ''}`
       )
       .join('\n');
     const addressBlock =
@@ -328,8 +329,8 @@ export function CartDrawer() {
                       Votre panier est vide
                     </h3>
                     <p className="text-sm text-[#5A4D44] max-w-[32ch] mx-auto">
-                      Choisissez votre sachet Assemblage Maison ou Réserve
-                      Royale pour commencer.
+                      Choisissez votre café maison ou l’une de nos tasses
+                      signature pour commencer.
                     </p>
                   </div>
                   <a
@@ -337,7 +338,7 @@ export function CartDrawer() {
                     onClick={handleClose}
                     className="inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-medium text-[#FAF4EC] bg-[#5E3A22] hover:bg-[#3B2314] rounded-lg transition-colors"
                   >
-                    <span>Voir nos cafés</span>
+                    <span>Voir la boutique</span>
                     <ArrowRight className="w-4 h-4" aria-hidden="true" />
                   </a>
                 </div>
@@ -386,10 +387,7 @@ export function CartDrawer() {
                                 {item.name}
                               </h3>
                               <p className="text-xs text-[#5A4D44] mt-0.5">
-                                {item.weight === '1kg'
-                                  ? '1 kg'
-                                  : item.weight.replace('g', ' g')}{' '}
-                                · {item.grind}
+                                {formatItemVariant(item.weight, item.grind)}
                                 {item.purchaseType === 'subscription' && (
                                   <span className="text-[#3D5A45] font-medium">
                                     {' '}
@@ -459,7 +457,7 @@ export function CartDrawer() {
                             id: 'pickup',
                             icon: Store,
                             title: 'Retrait au salon · 18 rue Royale',
-                            desc: 'Moulu à la demande, prêt sous 30 min',
+                            desc: 'Préparé avec soin au comptoir, prêt sous 30 min',
                             price: 'Gratuit',
                           },
                           {
@@ -872,7 +870,7 @@ export function CartDrawer() {
                     onChange={(e) =>
                       setCustomer((c) => ({ ...c, notes: e.target.value }))
                     }
-                    placeholder="Ex. : mouture fine pour Chemex ou cafetière italienne"
+                    placeholder="Ex. : mouture fine pour Chemex ou emballage cadeau"
                     className="w-full px-3.5 py-2 text-sm rounded-lg border border-[#D4C0A8] bg-white text-[#231915] focus:outline-2 focus:outline-[#5E3A22]"
                   />
                 </div>
@@ -922,11 +920,7 @@ export function CartDrawer() {
                         </strong>{' '}
                         {item.name}{' '}
                         <span className="text-xs text-[#6E6259]">
-                          (
-                          {item.weight === '1kg'
-                            ? '1 kg'
-                            : item.weight.replace('g', ' g')}
-                          , {item.grind}
+                          ({formatItemVariant(item.weight, item.grind)}
                           {item.purchaseType === 'subscription'
                             ? ' · Abonnement mensuel'
                             : ''}

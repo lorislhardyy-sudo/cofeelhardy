@@ -10,13 +10,22 @@ import {
 import {
   CoffeeGrind,
   CoffeeWeight,
+  CupPackOption,
+  getCupVariantImage,
   HOUSE_COFFEES,
+  HOUSE_CUPS,
   HouseCoffeeProduct,
+  HouseCupProduct,
 } from '../data/coffeeData';
-import { BotanicalCorner, BrandLogo, CoffeeBranchDivider } from './CoffeeDecor';
+import { BotanicalCorner, BrandLogo } from './CoffeeDecor';
 import { ImageWithFallback } from './ImageWithFallback';
 
 const WEIGHT_OPTIONS: CoffeeWeight[] = ['250g', '500g', '1kg'];
+const CUP_PACK_OPTIONS: CupPackOption[] = [
+  'À l’unité',
+  'Coffret de 2',
+  'Coffret de 4',
+];
 const GRIND_OPTIONS: { value: CoffeeGrind; label: string }[] = [
   { value: 'En grains', label: 'En grains' },
   { value: 'Moulu Espresso', label: 'Espresso' },
@@ -27,6 +36,11 @@ interface SelectionState {
   weight: CoffeeWeight;
   grind: CoffeeGrind;
   purchaseType: PurchaseType;
+}
+
+interface CupSelectionState {
+  pack: CupPackOption;
+  capacity: string;
 }
 
 export function HouseCoffeeSection() {
@@ -43,6 +57,18 @@ export function HouseCoffeeSection() {
       purchaseType: 'one-time',
     },
   });
+  const [cupSelections, setCupSelections] = useState<
+    Record<string, CupSelectionState>
+  >({
+    'tasse-cannelee-creme': {
+      pack: 'À l’unité',
+      capacity: '9 cl · Espresso',
+    },
+    'mug-noir-torrefie': {
+      pack: 'À l’unité',
+      capacity: '25 cl · Standard',
+    },
+  });
   const [justAddedId, setJustAddedId] = useState<string | null>(null);
 
   const updateSelection = (
@@ -53,6 +79,19 @@ export function HouseCoffeeSection() {
       ...prev,
       [coffeeId]: {
         ...prev[coffeeId],
+        ...patch,
+      },
+    }));
+  };
+
+  const updateCupSelection = (
+    cupId: string,
+    patch: Partial<CupSelectionState>
+  ) => {
+    setCupSelections((prev) => ({
+      ...prev,
+      [cupId]: {
+        ...prev[cupId],
         ...patch,
       },
     }));
@@ -87,6 +126,31 @@ export function HouseCoffeeSection() {
     }, 1500);
   };
 
+  const handleAddCupToCart = (cup: HouseCupProduct) => {
+    const sel = cupSelections[cup.id] ?? {
+      pack: 'À l’unité',
+      capacity: cup.capacities[0],
+    };
+    const price = cup.prices[sel.pack];
+    const activeImage = getCupVariantImage(cup, sel.pack, sel.capacity);
+
+    addItem({
+      coffeeId: cup.id,
+      name: cup.name,
+      image: activeImage,
+      weight: sel.pack,
+      grind: sel.capacity,
+      purchaseType: 'one-time',
+      unitPrice: price,
+      regularUnitPrice: price,
+    });
+
+    setJustAddedId(cup.id);
+    window.setTimeout(() => {
+      setJustAddedId((curr) => (curr === cup.id ? null : curr));
+    }, 1500);
+  };
+
   return (
     <section
       id="cafes-maison"
@@ -101,24 +165,149 @@ export function HouseCoffeeSection() {
         className="hidden lg:block absolute -bottom-4 -left-4 -rotate-90 opacity-65"
       />
 
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 lg:py-24">
-        {/* Section Header */}
-        <div className="max-w-xl mb-10">
-          <p className="text-sm font-medium text-[#D7A876] tracking-wide mb-2">
-            Cafés Maison · 18 rue&nbsp;Royale
-          </p>
-          <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-[#FAF4EC]">
-            Nos sachets à l’unité ou par&nbsp;abonnement
-          </h2>
-          <p className="text-base text-[#DDD0C3] mt-2.5 leading-relaxed">
-            En grains ou moulus à&nbsp;la&nbsp;demande.
+      <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
+        {/* Compact Section Header */}
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3 mb-6">
+          <div className="max-w-xl">
+            <p className="text-xs font-medium text-[#D7A876] tracking-wide mb-1">
+              Boutique Maison · 18 rue&nbsp;Royale
+            </p>
+            <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-[#FAF4EC]">
+              Nos tasses signature &amp; cafés&nbsp;maison
+            </h2>
+          </div>
+
+          <p className="text-xs sm:text-sm text-[#DDD0C3] leading-relaxed lg:text-right">
+            Tasses en grès cannelé, puis grains torréfiés à&nbsp;la&nbsp;demande.
             <br />
-            Abonnement mensuel à&nbsp;-15&nbsp;%, sans&nbsp;engagement.
+            Abonnement café mensuel à&nbsp;-15&nbsp;%, sans&nbsp;engagement.
           </p>
         </div>
 
-        {/* Product Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-stretch">
+        {/* Compact 4-Card Grid: Cups First (Cols 1-2), Coffees Second (Cols 3-4) */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 items-stretch">
+          {/* 1-2. Branded Ceramic Cups First */}
+          {HOUSE_CUPS.map((cup) => {
+            const sel = cupSelections[cup.id] ?? {
+              pack: 'À l’unité',
+              capacity: cup.capacities[0],
+            };
+            const currentPrice = cup.prices[sel.pack];
+            const activeImage = getCupVariantImage(
+              cup,
+              sel.pack,
+              sel.capacity
+            );
+            const isLargeCapacity = sel.capacity === cup.capacities[1];
+            const isAdded = justAddedId === cup.id;
+
+            return (
+              <article
+                key={cup.id}
+                className="w-full max-w-[280px] mx-auto sm:max-w-none bg-[#FAF4EC] rounded-xl overflow-hidden border border-[#DFD1BF] flex flex-col"
+              >
+                <div className="h-32 sm:h-36 overflow-hidden bg-[#EFE9E0] border-b border-[#E5DDD3]">
+                  <ImageWithFallback
+                    key={activeImage}
+                    src={activeImage}
+                    alt={`${cup.name} — ${sel.pack} (${sel.capacity})`}
+                    loading="lazy"
+                    className={`cup-image-swap w-full h-full object-cover object-center transition-transform duration-300 ${
+                      sel.pack !== 'À l’unité' && isLargeCapacity
+                        ? 'scale-[1.04]'
+                        : 'scale-100'
+                    }`}
+                  />
+                </div>
+
+                <div className="p-3 flex-1 flex flex-col justify-between gap-2.5">
+                  <div>
+                    <p className="inline-flex items-center gap-1 text-[10.5px] font-medium text-[#3D5A45] tracking-wide">
+                      <BrandLogo variant="light" className="w-3 h-3 shrink-0" />
+                      <span>Tasse · {cup.material.split('·')[0].trim()}</span>
+                    </p>
+
+                    <div className="mt-0.5 flex items-baseline justify-between gap-1.5">
+                      <h3 className="font-serif text-base font-semibold text-[#231915] leading-snug">
+                        {cup.name}
+                      </h3>
+                      <span className="text-sm font-semibold text-[#5E3A22] tabular-nums whitespace-nowrap shrink-0">
+                        {formatEur(currentPrice)}
+                      </span>
+                    </div>
+
+                    <p className="text-[11px] text-[#5A4D44] mt-1 leading-snug">
+                      {cup.details}
+                    </p>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <div className="grid grid-cols-3 gap-1">
+                      {CUP_PACK_OPTIONS.map((pack) => {
+                        const active = sel.pack === pack;
+                        return (
+                          <button
+                            key={pack}
+                            type="button"
+                            onClick={() => updateCupSelection(cup.id, { pack })}
+                            className={`py-1 px-0.5 text-[10px] font-medium rounded-md border transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3B2314] ${
+                              active
+                                ? 'bg-[#3B2314] text-[#FAF4EC] border-[#3B2314]'
+                                : 'bg-[#F2EAE0] text-[#5A4D44] border-[#DFD1BF] hover:text-[#231915] hover:border-[#B89D7F]'
+                            }`}
+                          >
+                            {pack}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-1">
+                      {cup.capacities.map((capacity) => {
+                        const active = sel.capacity === capacity;
+                        return (
+                          <button
+                            key={capacity}
+                            type="button"
+                            onClick={() =>
+                              updateCupSelection(cup.id, { capacity })
+                            }
+                            className={`py-1 px-0.5 text-[10px] font-medium rounded-md border transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3B2314] ${
+                              active
+                                ? 'bg-[#3D5A45] text-[#FAF8F5] border-[#3D5A45]'
+                                : 'bg-[#F2EAE0] text-[#5A4D44] border-[#DFD1BF] hover:text-[#231915] hover:border-[#8AA791]'
+                            }`}
+                          >
+                            {capacity}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => handleAddCupToCart(cup)}
+                      className="w-full inline-flex items-center justify-center gap-1.5 px-2.5 py-2 text-xs font-medium text-[#FAF4EC] bg-[#5E3A22] hover:bg-[#3B2314] rounded-lg transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3B2314]"
+                    >
+                      {isAdded ? (
+                        <>
+                          <Check className="w-3.5 h-3.5" aria-hidden="true" />
+                          <span>Ajouté au panier</span>
+                        </>
+                      ) : (
+                        <>
+                          <ShoppingBag className="w-3.5 h-3.5" aria-hidden="true" />
+                          <span>Ajouter · {formatEur(currentPrice)}</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+
+          {/* 3-4. House Roasted Coffees Second */}
           {HOUSE_COFFEES.map((coffee) => {
             const sel = selections[coffee.id] ?? {
               weight: '250g',
@@ -135,10 +324,9 @@ export function HouseCoffeeSection() {
             return (
               <article
                 key={coffee.id}
-                className="bg-[#FAF4EC] rounded-2xl overflow-hidden border border-[#DFD1BF] flex flex-col"
+                className="w-full max-w-[280px] mx-auto sm:max-w-none bg-[#FAF4EC] rounded-xl overflow-hidden border border-[#DFD1BF] flex flex-col"
               >
-                {/* Packaging Photograph (Logo stamped directly on the pouch) */}
-                <div className="aspect-[4/3] overflow-hidden bg-[#EFE9E0] border-b border-[#E5DDD3]">
+                <div className="h-32 sm:h-36 overflow-hidden bg-[#EFE9E0] border-b border-[#E5DDD3]">
                   <ImageWithFallback
                     src={coffee.image}
                     alt={coffee.imageAlt}
@@ -147,44 +335,46 @@ export function HouseCoffeeSection() {
                   />
                 </div>
 
-                {/* Product Details & Controls */}
-                <div className="p-6 flex-1 flex flex-col justify-between gap-5">
+                <div className="p-3 flex-1 flex flex-col justify-between gap-2.5">
                   <div>
-                    <p className="inline-flex items-center gap-1.5 text-xs font-medium text-[#3D5A45] tracking-wide">
-                      <BrandLogo variant="light" className="w-4 h-4" />
-                      <span>COFFEE LHARDY · {coffee.origin}</span>
+                    <p className="inline-flex items-center gap-1 text-[10.5px] font-medium text-[#3D5A45] tracking-wide">
+                      <BrandLogo variant="light" className="w-3 h-3 shrink-0" />
+                      <span>Café · {coffee.origin}</span>
                     </p>
 
-                    <div className="mt-1.5 flex items-baseline justify-between gap-4">
-                      <h3 className="font-serif text-2xl sm:text-3xl font-semibold text-[#231915]">
+                    <div className="mt-0.5 flex items-baseline justify-between gap-1.5">
+                      <h3 className="font-serif text-base font-semibold text-[#231915] leading-snug">
                         {coffee.name}
                       </h3>
                       <div className="text-right shrink-0">
                         {isSub && (
-                          <span className="text-xs text-[#8C7F74] line-through tabular-nums mr-2">
+                          <span className="text-[10px] text-[#8C7F74] line-through tabular-nums mr-1">
                             {formatEur(regularPrice)}
                           </span>
                         )}
-                        <span className="text-xl sm:text-2xl font-semibold text-[#5E3A22] tabular-nums whitespace-nowrap">
+                        <span className="text-sm font-semibold text-[#5E3A22] tabular-nums whitespace-nowrap">
                           {formatEur(currentPrice)}
                         </span>
                         {isSub && (
-                          <span className="text-xs font-medium text-[#5A4D44] ml-1">
+                          <span className="text-[10px] font-medium text-[#5A4D44] ml-0.5">
                             / mois
                           </span>
                         )}
                       </div>
                     </div>
 
-                    <p className="text-sm text-[#5A4D44] mt-2">
+                    <p className="text-[11px] text-[#5A4D44] mt-1 leading-snug">
                       {coffee.notes}
                     </p>
+                    {isSub && (
+                      <p className="text-[10px] font-medium text-[#3D5A45] mt-1">
+                        Livraison offerte · Sans engagement
+                      </p>
+                    )}
                   </div>
 
-                  {/* Purchase Mode, Format, Grind & CTA */}
-                  <div className="space-y-3">
-                    {/* One-time vs Monthly Subscription Selector */}
-                    <div className="grid grid-cols-2 gap-2">
+                  <div className="space-y-1.5">
+                    <div className="grid grid-cols-2 gap-1">
                       <button
                         type="button"
                         onClick={() =>
@@ -192,7 +382,7 @@ export function HouseCoffeeSection() {
                             purchaseType: 'one-time',
                           })
                         }
-                        className={`py-2 px-3 text-xs sm:text-sm font-medium rounded-lg border transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3B2314] ${
+                        className={`py-1 px-1 text-[10px] font-medium rounded-md border transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3B2314] ${
                           !isSub
                             ? 'bg-[#3B2314] text-[#FAF4EC] border-[#3B2314]'
                             : 'bg-[#F2EAE0] text-[#5A4D44] border-[#DFD1BF] hover:text-[#231915] hover:border-[#B89D7F]'
@@ -208,24 +398,18 @@ export function HouseCoffeeSection() {
                             purchaseType: 'subscription',
                           })
                         }
-                        className={`py-2 px-3 text-xs sm:text-sm font-medium rounded-lg border transition-colors duration-150 inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3B2314] ${
+                        className={`py-1 px-1 text-[10px] font-medium rounded-md border transition-colors duration-150 inline-flex items-center justify-center gap-1 whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3B2314] ${
                           isSub
                             ? 'bg-[#3D5A45] text-[#FAF8F5] border-[#3D5A45]'
                             : 'bg-[#F2EAE0] text-[#3D5A45] border-[#C7D8CA] hover:border-[#3D5A45]'
                         }`}
                       >
-                        <RefreshCw className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                        <span>Abonnement {SUBSCRIPTION_DISCOUNT_LABEL}</span>
+                        <RefreshCw className="w-2.5 h-2.5 shrink-0" aria-hidden="true" />
+                        <span>Abo {SUBSCRIPTION_DISCOUNT_LABEL}</span>
                       </button>
                     </div>
 
-                    {isSub && (
-                      <p className="text-xs font-medium text-[#3D5A45]">
-                        Livraison offerte chaque mois · Sans engagement
-                      </p>
-                    )}
-
-                    <div className="grid grid-cols-3 gap-2">
+                    <div className="grid grid-cols-3 gap-1">
                       {WEIGHT_OPTIONS.map((weight) => {
                         const active = sel.weight === weight;
                         return (
@@ -235,7 +419,7 @@ export function HouseCoffeeSection() {
                             onClick={() =>
                               updateSelection(coffee.id, { weight })
                             }
-                            className={`py-2 px-3 text-xs sm:text-sm font-medium rounded-lg border transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3B2314] ${
+                            className={`py-1 px-0.5 text-[10px] font-medium rounded-md border transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3B2314] ${
                               active
                                 ? 'bg-[#3B2314] text-[#FAF4EC] border-[#3B2314]'
                                 : 'bg-[#F2EAE0] text-[#5A4D44] border-[#DFD1BF] hover:text-[#231915] hover:border-[#B89D7F]'
@@ -249,7 +433,7 @@ export function HouseCoffeeSection() {
                       })}
                     </div>
 
-                    <div className="grid grid-cols-3 gap-2">
+                    <div className="grid grid-cols-3 gap-1">
                       {GRIND_OPTIONS.map((grind) => {
                         const active = sel.grind === grind.value;
                         return (
@@ -259,7 +443,7 @@ export function HouseCoffeeSection() {
                             onClick={() =>
                               updateSelection(coffee.id, { grind: grind.value })
                             }
-                            className={`py-2 px-2 text-xs font-medium rounded-lg border transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3B2314] ${
+                            className={`py-1 px-0.5 text-[10px] font-medium rounded-md border transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3B2314] ${
                               active
                                 ? 'bg-[#3D5A45] text-[#FAF8F5] border-[#3D5A45]'
                                 : 'bg-[#F2EAE0] text-[#5A4D44] border-[#DFD1BF] hover:text-[#231915] hover:border-[#8AA791]'
@@ -274,26 +458,24 @@ export function HouseCoffeeSection() {
                     <button
                       type="button"
                       onClick={() => handleAddToCart(coffee)}
-                      className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 text-sm sm:text-base font-medium text-[#FAF4EC] bg-[#5E3A22] hover:bg-[#3B2314] rounded-lg transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3B2314]"
+                      className="w-full inline-flex items-center justify-center gap-1.5 px-2.5 py-2 text-xs font-medium text-[#FAF4EC] bg-[#5E3A22] hover:bg-[#3B2314] rounded-lg transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3B2314]"
                     >
                       {isAdded ? (
                         <>
-                          <Check className="w-4 h-4" aria-hidden="true" />
+                          <Check className="w-3.5 h-3.5" aria-hidden="true" />
                           <span>Ajouté au panier</span>
                         </>
                       ) : isSub ? (
                         <>
-                          <RefreshCw className="w-4 h-4" aria-hidden="true" />
+                          <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
                           <span>
                             S’abonner · {formatEur(currentPrice)} / mois
                           </span>
                         </>
                       ) : (
                         <>
-                          <ShoppingBag className="w-4 h-4" aria-hidden="true" />
-                          <span>
-                            Ajouter au panier · {formatEur(currentPrice)}
-                          </span>
+                          <ShoppingBag className="w-3.5 h-3.5" aria-hidden="true" />
+                          <span>Ajouter · {formatEur(currentPrice)}</span>
                         </>
                       )}
                     </button>
@@ -303,8 +485,6 @@ export function HouseCoffeeSection() {
             );
           })}
         </div>
-
-        <CoffeeBranchDivider className="mt-12 max-w-md mx-auto opacity-75" />
       </div>
     </section>
   );

@@ -5,8 +5,6 @@ import {
   useEffect,
   useState,
 } from 'react';
-import { CoffeeGrind, CoffeeWeight } from '../data/coffeeData';
-
 export type FulfillmentMethod = 'pickup' | 'colissimo' | 'courier';
 export type PaymentMethod = 'card' | 'counter' | 'cod';
 export type PurchaseType = 'one-time' | 'subscription';
@@ -16,8 +14,8 @@ export interface CartItem {
   coffeeId: string;
   name: string;
   image: string;
-  weight: CoffeeWeight;
-  grind: CoffeeGrind;
+  weight: string;
+  grind: string;
   purchaseType: PurchaseType;
   unitPrice: number;
   regularUnitPrice: number;
@@ -87,6 +85,16 @@ const CartContext = createContext<CartContextValue | null>(null);
 
 export function formatEur(amount: number): string {
   return `${amount.toFixed(2).replace('.', ',')} €`;
+}
+
+export function formatItemVariant(primary: string, secondary: string): string {
+  const formattedPrimary =
+    primary === '1kg'
+      ? '1 kg'
+      : /^\d+g$/.test(primary)
+        ? primary.replace('g', ' g')
+        : primary;
+  return `${formattedPrimary} · ${secondary}`;
 }
 
 export function computeShippingFee(
